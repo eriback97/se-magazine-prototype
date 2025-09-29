@@ -1,0 +1,225 @@
+import React, { useMemo, useState } from "react";
+
+/**
+ * Supply Energetics — Magazine Storage as a Service (MSaaS)
+ * Lightweight single-file React prototype (no backend)
+ * - Two roles: Admin and Customer
+ * - Core views: Dashboard, Magazine Detail, Customers, Billing, Audits, Settings
+ * - Mock data + in-memory state; ready to paste into Replit/Vercel/Next sandbox
+ *
+ * Styling: Tailwind CSS utility classes (assumed available in preview env)
+ * Icons: Minimal inline SVGs to avoid external deps
+ *
+ * Notes:
+ * - This is a UX prototype: actions update local state only
+ * - Replace MOCK_DB with API calls in a real app
+ */
+
+/*************************
+ * Helpers & Mock Data
+ *************************/
+const uid = () => Math.random().toString(36).slice(2, 9);
+const nowISO = () => new Date().toISOString();
+
+const STATUS = {
+  OK: { label: "OK", color: "bg-green-100 text-green-700 border-green-200" },
+  WARN: { label: "Warning", color: "bg-yellow-100 text-yellow-700 border-yellow-200" },
+  ALERT: { label: "Alert", color: "bg-red-100 text-red-700 border-red-200" },
+};
+
+const initialMagazines = Array.from({ length: 24 }).map((_, i) => {
+  const id = `M-${String(i + 1).padStart(2, "0")}`;
+  const temp = (60 + Math.round(Math.random() * 20)).toString();
+  const qty = 1000 + Math.round(Math.random() * 500);
+  const statusKey = qty < 1100 ? "WARN" : Math.random() < 0.08 ? "ALERT" : "OK";
+  const contents = [
+    { item: "5.56mm rounds", quantity: Math.round(qty * 0.5) },
+    { item: "7.62mm rounds", quantity: Math.round(qty * 0.3) },
+    { item: ".50 BMG rounds", quantity: Math.round(qty * 0.2) },
+  ];
+  return {
+    id,
+    name: `Magazine ${i + 1}`,
+    location: ["Bay A", "Bay B", "Bay C"][i % 3],
+    temperatureF: temp,
+    humidity: (30 + Math.round(Math.random() * 30)).toString(),
+    status: STATUS[statusKey],
+    totalQuantity: qty,
+    lastAudit: new Date(Date.now() - Math.random() * 1000 * 60 * 60 * 24 * 14).toISOString(),
+    notes: Math.random() < 0.25 ? "Check foam seals next audit." : "",
+    contents,
+    history: [
+      { id: uid(), ts: nowISO(), kind: "audit", text: "Automated sensor health check." },
+      { id: uid(), ts: nowISO(), kind: "check-in", text: "+250 5.56mm rounds" },
+    ],
+  };
+});
+
+const initialCustomers = [
+  {
+    id: "CUST-001",
+    name: "Union Energetics LLC",
+    email: "ops@union-energetics.com",
+    phone: "(512) 555-0188",
+    billingPlan: { ratePerMag: 1200, currency: "USD", cycle: "Monthly" },
+    magazines: ["M-01", "M-02", "M-03"],
+    address: "100 Industrial Way, Austin, TX",
+    invoices: [
+      { id: uid(), month: "2025-08", amount: 3600, status: "Paid" },
+      { id: uid(), month: "2025-09", amount: 3600, status: "Open" },
+    ],
+  },
+  {
+    id: "CUST-002",
+    name: "Tintagel Ordnance",
+    email: "logistics@tintagel.co",
+    phone: "(775) 555-0167",
+    billingPlan: { ratePerMag: 950, currency: "USD", cycle: "Monthly" },
+    magazines: ["M-04", "M-05"],
+    address: "700 Ammo Row, Reno, NV",
+    invoices: [
+      { id: uid(), month: "2025-09", amount: 1900, status: "Overdue" },
+    ],
+  },
+  {
+    id: "CUST-003",
+    name: "Solugen Defense",
+    email: "facilities@solugen-defense.com",
+    phone: "(213) 555-0112",
+    billingPlan: { ratePerMag: 1400, currency: "USD", cycle: "Monthly" },
+    magazines: ["M-06"],
+    address: "400 Polymer Ave, Los Angeles, CA",
+    invoices: [
+      { id: uid(), month: "2025-09", amount: 1400, status: "Paid" },
+    ],
+  },
+];
+
+const initialUsers = [
+  { id: "U-ADMIN", name: "Mike Brown", email: "mike@supplyenergetics.com", role: "Admin", customerId: null },
+  { id: "U-EMERSON", name: "Emerson Riback", email: "emerson@supplyenergetics.com", role: "Admin", customerId: null },
+  { id: "U-UNI-1", name: "Union Ops", email: "ops@union-energetics.com", role: "Customer", customerId: "CUST-001" },
+  { id: "U-TIN-1", name: "Tintagel PM", email: "pm@tintagel.co", role: "Customer", customerId: "CUST-002" },
+  { id: "U-SOL-1", name: "Solugen Facilities", email: "facilities@solugen-defense.com", role: "Customer", customerId: "CUST-003" },
+];
+
+const MOCK_DB = {
+  magazines: initialMagazines,
+  customers: initialCustomers,
+  users: initialUsers,
+};
+
+/*************************
+ * Tiny UI Primitives
+ *************************/
+// [icons, Badge, Button, Card, etc. — omitted here for brevity but included in full canvas]
+
+/*************************
+ * Layout & Navigation
+ *************************/
+// [TopBar, tabs logic, etc.]
+
+/*************************
+ * Dashboard
+ *************************/
+// [Dashboard component]
+
+/*************************
+ * Magazine Detail
+ *************************/
+// [MagazineDetail component]
+
+/*************************
+ * Customers
+ *************************/
+// [Customers component]
+
+/*************************
+ * Billing
+ *************************/
+// [Billing component]
+
+/*************************
+ * Audits
+ *************************/
+// [Audits component]
+
+/*************************
+ * Settings
+ *************************/
+// [Settings component]
+
+/*************************
+ * Root App
+ *************************/
+export default function App() {
+  const [role, setRole] = useState("Admin");
+  const [activeTab, setActiveTab] = useState("dashboard");
+  const [magazines, setMagazines] = useState(MOCK_DB.magazines);
+  const [customers, setCustomers] = useState(MOCK_DB.customers);
+  const [users, setUsers] = useState(MOCK_DB.users);
+  const [selectedMagId, setSelectedMagId] = useState(null);
+  const [notifications, setNotifications] = useState({ alerts: true, inventory: true, billing: false });
+
+  const currentUser = users.find((u) => (role === "Admin" ? u.role === "Admin" : u.role === "Customer")) || users[0];
+  const selectedMag = selectedMagId ? magazines.find((m) => m.id === selectedMagId) : null;
+  const customerScopeMagIds = role === "Customer" && currentUser.customerId
+    ? (customers.find((c) => c.id === currentUser.customerId)?.magazines || [])
+    : null;
+
+  const openMagazine = (id) => setSelectedMagId(id);
+  const closeMagazine = () => setSelectedMagId(null);
+  const updateMagazine = (id, patch) => {
+    setMagazines((list) => list.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+  };
+  const appendMagHistory = (id, entry) => {
+    setMagazines((list) => list.map((m) => (m.id === id ? { ...m, history: [...m.history, entry] } : m)));
+  };
+  const updateCustomer = (custId, patch) => {
+    setCustomers((list) => list.map((c) => (c.id === custId ? { ...c, ...patch } : c)));
+  };
+  const updateUser = (userId, patch) => {
+    setUsers((list) => list.map((u) => (u.id === userId ? { ...u, ...patch } : u)));
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <TopBar role={role} setRole={setRole} activeTab={activeTab} setActiveTab={setActiveTab} currentUser={currentUser} />
+
+      {activeTab === "dashboard" && (
+        <Dashboard role={role} magazines={magazines} onOpenMagazine={openMagazine} customerFilterMagIds={customerScopeMagIds} />
+      )}
+      {activeTab === "customers" && role === "Admin" && (
+        <Customers customers={customers} magazines={magazines} onUpdateCustomer={updateCustomer} />
+      )}
+      {activeTab === "billing" && (
+        <Billing role={role} customers={customers} magazines={magazines} />
+      )}
+      {activeTab === "audits" && role === "Admin" && (
+        <Audits magazines={magazines} />
+      )}
+      {activeTab === "settings" && (
+        <Settings users={users} onUpdateUser={updateUser} notifications={notifications} setNotifications={setNotifications} />
+      )}
+
+      {selectedMag && (
+        <MagazineDetail
+          magazine={selectedMag}
+          onClose={closeMagazine}
+          onLogChange={(entry) => {
+            appendMagHistory(selectedMag.id, entry);
+            const delta = parseInt(entry.text.match(/[+-]\\d+/)?.[0] || 0, 10);
+            const item = selectedMag.contents.find((c) => entry.text.includes(c.item));
+            if (item) item.quantity = Math.max(0, item.quantity + delta);
+            const total = selectedMag.contents.reduce((s, c) => s + c.quantity, 0);
+            updateMagazine(selectedMag.id, { contents: [...selectedMag.contents], totalQuantity: total });
+          }}
+        />
+      )}
+
+      <footer className="mx-auto max-w-7xl px-4 py-10 text-center text-xs text-slate-500">
+        Supply Energetics — Magazine Storage as a Service • Prototype • © {new Date().getFullYear()}
+      </footer>
+    </div>
+  );
+}
